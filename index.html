@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundedIndia — Track every startup funding round</title>
+<meta name="description" content="Every Indian startup funding round, tracked in real time. Filter by sector, stage, city. Updated every 4 hours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C33;
+    --saffron-pale: #FFF3E8;
+    --indigo: #0A1628;
+    --indigo-mid: #1A2E4A;
+    --indigo-soft: #243856;
+    --mint: #00C896;
+    --mint-pale: #E6FBF5;
+    --sky: #2D7DD2;
+    --sky-pale: #EBF4FF;
+    --amber: #F59E0B;
+    --amber-pale: #FFFBEB;
+    --rose: #E11D48;
+    --rose-pale: #FFF1F4;
+    --surface: #FAFAF8;
+    --card: #FFFFFF;
+    --border: #E8E6E0;
+    --border-soft: #F0EDE8;
+    --text-primary: #0F1A2E;
+    --text-secondary: #4A5568;
+    --text-muted: #8A9BB0;
+    --text-light: #B8C5D6;
+    --font-display: 'DM Sans', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(10,22,40,0.06), 0 1px 2px rgba(10,22,40,0.04);
+    --shadow-md: 0 4px 12px rgba(10,22,40,0.08), 0 2px 4px rgba(10,22,40,0.04);
+    --shadow-lg: 0 10px 30px rgba(10,22,40,0.10), 0 4px 8px rgba(10,22,40,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ─────────────────────────────────────── */
+  nav {
+    background: var(--indigo);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: var(--saffron);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-text span { color: var(--saffron); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    color: white;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .nav-badge {
+    background: var(--saffron);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 20px;
+    margin-left: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--mint);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .live-label {
+    font-size: 11px;
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TICKER ─────────────────────────────────── */
+  .ticker-bar {
+    background: var(--saffron);
+    overflow: hidden;
+    height: 34px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-label {
+    background: rgba(0,0,0,0.15);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    animation: ticker 35s linear infinite;
+    gap: 0;
+  }
+
+  .ticker-item {
+    font-size: 12px;
+    color: white;
+    white-space: nowrap;
+    padding: 0 24px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ticker-amount {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    background: rgba(0,0,0,0.15);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ── HERO STATS ─────────────────────────────── */
+  .hero-stats {
+    background: var(--indigo);
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(255,107,0,0.07) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 20%, rgba(0,200,150,0.05) 0%, transparent 40%);
+  }
+
+  .hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--saffron);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  .hero-title span { color: var(--saffron); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-title { font-size: 22px; }
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--saffron);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    font-family: var(--font-body);
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    font-family: var(--font-body);
+  }
+
+  .stat-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+
+  .stat-change.up {
+    background: rgba(0,200,150,0.15);
+    color: var(--mint);
+  }
+
+  .stat-change.down {
+    background: rgba(225,29,72,0.15);
+    color: #F87171;
+  }
+
+  /* ── MAIN LAYOUT ─────────────────────────────── */
+  .main-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── FILTER BAR ──────────────────────────────── */
+  .filter-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px 0 34px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-box input:focus { border-color: var(--saffron); }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  .filter-select {
+    height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 30px 0 10px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A9BB0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+
+  .filter-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-weight: 400;
+    transition: all 0.15s;
+  }
+
+  .chip:hover {
+    border-color: var(--saffron);
+    color: var(--saffron);
+    background: var(--saffron-pale);
+  }
+
+  .chip.active {
+    background: var(--saffron);
+    color: white;
+    border-color: var(--saffron);
+    font-weight: 500;
+  }
+
+  /* ── FUNDING CARDS ───────────────────────────── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-badge {
+    background: var(--border);
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+  }
+
+  .sort-select {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    outline: none;
+  }
+
+  .funding-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .funding-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .funding-card:hover {
+    border-color: var(--saffron);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  .funding-card.featured {
+    border-left: 3px solid var(--saffron);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .startup-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .startup-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 15px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .startup-details { min-width: 0; }
+
+  .startup-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .startup-tagline {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .funding-amount-badge {
+    background: var(--saffron-pale);
+    border: 1px solid rgba(255,107,0,0.15);
+    color: var(--saffron);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    border: 1px solid transparent;
+  }
+
+  .tag-stage {
+    background: var(--sky-pale);
+    color: var(--sky);
+    border-color: rgba(45,125,210,0.15);
+  }
+
+  .tag-sector {
+    background: var(--mint-pale);
+    color: #059669;
+    border-color: rgba(0,200,150,0.2);
+  }
+
+  .tag-city {
+    background: var(--amber-pale);
+    color: #D97706;
+    border-color: rgba(245,158,11,0.2);
+  }
+
+  .tag-ai {
+    background: #F3F0FF;
+    color: #7C3AED;
+    border-color: rgba(124,58,237,0.15);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .investors-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .investor-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+  }
+
+  .investor-tag {
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: var(--font-body);
+  }
+
+  .card-date {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* ── NEW badge ───────────────────────────────── */
+  .new-badge {
+    background: var(--mint);
+    color: white;
+    font-size: 9px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────── */
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+  .sidebar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sidebar-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sidebar-title-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--saffron);
+  }
+
+  /* Chart mini */
+  .mini-chart {
+    height: 120px;
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  /* Industry breakdown */
+  .industry-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .industry-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 80px;
+    flex-shrink: 0;
+  }
+
+  .industry-bar-wrap {
+    flex: 1;
+    height: 5px;
+    background: var(--border-soft);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .industry-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .industry-pct {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Top investors */
+  .investor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .investor-row:last-child { border-bottom: none; }
+
+  .investor-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .investor-count {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .investor-deals {
+    background: var(--saffron-pale);
+    color: var(--saffron);
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  /* Pipeline status */
+  .pipeline-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .pipeline-item:last-child { border-bottom: none; }
+
+  .pipeline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pipeline-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex: 1;
+  }
+
+  .pipeline-time {
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  /* SEO Section */
+  .seo-section {
+    background: var(--indigo);
+    padding: 3rem 2rem;
+    margin-top: 3rem;
+  }
+
+  .seo-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .seo-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.4rem;
+  }
+
+  .seo-subtitle {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 1.5rem;
+  }
+
+  .seo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .seo-link {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .seo-link:hover {
+    background: rgba(255,107,0,0.08);
+    border-color: rgba(255,107,0,0.25);
+    color: var(--saffron-light);
+  }
+
+  .seo-link-arrow {
+    margin-left: auto;
+    opacity: 0.4;
+    font-size: 10px;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--indigo);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 6px;
+  }
+
+  .footer-logo span { color: var(--saffron); }
+
+  .footer-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 1rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-link {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .footer-link:hover { color: rgba(255,255,255,0.7); }
+
+  /* Data pipeline viz */
+  .pipeline-viz {
+    background: var(--indigo);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .pipeline-viz-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pipeline-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .pipe-step {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pipe-step.active {
+    background: rgba(0,200,150,0.12);
+    border-color: rgba(0,200,150,0.25);
+    color: var(--mint);
+  }
+
+  .pipe-arrow {
+    color: rgba(255,255,255,0.2);
+    font-size: 12px;
+  }
+
+  .pipe-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.5s infinite;
+  }
+
+  /* Monetization banner */
+  .ad-placeholder {
+    background: linear-gradient(135deg, #F0F4FF 0%, #EBF5FF 100%);
+    border: 1px dashed #C5D5EF;
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+    margin: 1rem 0;
+  }
+
+  .ad-label {
+    font-size: 10px;
+    color: #8A9BB0;
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .ad-cta {
+    font-size: 12px;
+    color: var(--sky);
+    font-weight: 500;
+  }
+
+  /* Load more */
+  .load-more {
+    text-align: center;
+    padding: 1.5rem;
+  }
+
+  .btn-load {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 22px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-load:hover {
+    border-color: var(--saffron);
+    color: var(--saffron);
+    background: var(--saffron-pale);
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .funding-card {
+    animation: fadeInUp 0.3s ease backwards;
+  }
+
+  .funding-card:nth-child(1) { animation-delay: 0.05s; }
+  .funding-card:nth-child(2) { animation-delay: 0.10s; }
+  .funding-card:nth-child(3) { animation-delay: 0.15s; }
+  .funding-card:nth-child(4) { animation-delay: 0.20s; }
+  .funding-card:nth-child(5) { animation-delay: 0.25s; }
+  .funding-card:nth-child(6) { animation-delay: 0.30s; }
+  .funding-card:nth-child(7) { animation-delay: 0.35s; }
+  .funding-card:nth-child(8) { animation-delay: 0.40s; }
+
+  /* Tabs */
+  .view-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .view-tab {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    transition: all 0.15s;
+    border: none;
+    background: none;
+  }
+
+  .view-tab.active {
+    background: var(--card);
+    color: var(--text-primary);
+    font-weight: 500;
+    box-shadow: var(--shadow-sm);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-mark">Fi</div>
+    <span class="logo-text">Funded<span>India</span></span>
+  </a>
+
+  <div class="nav-links">
+    <a class="nav-link active" href="#">Deals</a>
+    <a class="nav-link" href="#">Sectors</a>
+    <a class="nav-link" href="#">Investors</a>
+    <a class="nav-link" href="#">Startups</a>
+    <a class="nav-link" href="#">Insights <span class="nav-badge">PRO</span></a>
+  </div>
+
+  <div class="nav-right">
+    <div class="pulse-dot"></div>
+    <span class="live-label">LIVE</span>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-label">LATEST</div>
+  <div style="overflow: hidden; flex: 1;">
+    <div class="ticker-track" id="ticker">
+      <div class="ticker-item">PhonePe <span class="ticker-amount">$500M · Series H</span></div>
+      <div class="ticker-item">Zepto <span class="ticker-amount">$350M · Series G</span></div>
+      <div class="ticker-item">Ather Energy <span class="ticker-amount">$120M · Series F</span></div>
+      <div class="ticker-item">Razorpay <span class="ticker-amount">$75M · Series E</span></div>
+      <div class="ticker-item">Lenskart <span class="ticker-amount">$200M · Late Stage</span></div>
+      <div class="ticker-item">Meesho <span class="ticker-amount">$275M · Series G</span></div>
+      <div class="ticker-item">Nua Woman <span class="ticker-amount">$12M · Series B</span></div>
+      <div class="ticker-item">Cred <span class="ticker-amount">$80M · Series F</span></div>
+      <div class="ticker-item">Groww <span class="ticker-amount">$150M · Series E</span></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="ticker-item">PhonePe <span class="ticker-amount">$500M · Series H</span></div>
+      <div class="ticker-item">Zepto <span class="ticker-amount">$350M · Series G</span></div>
+      <div class="ticker-item">Ather Energy <span class="ticker-amount">$120M · Series F</span></div>
+      <div class="ticker-item">Razorpay <span class="ticker-amount">$75M · Series E</span></div>
+      <div class="ticker-item">Lenskart <span class="ticker-amount">$200M · Late Stage</span></div>
+      <div class="ticker-item">Meesho <span class="ticker-amount">$275M · Series G</span></div>
+      <div class="ticker-item">Nua Woman <span class="ticker-amount">$12M · Series B</span></div>
+      <div class="ticker-item">Cred <span class="ticker-amount">$80M · Series F</span></div>
+      <div class="ticker-item">Groww <span class="ticker-amount">$150M · Series E</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO STATS -->
+<div class="hero-stats">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-inner">
+    <div class="hero-header">
+      <div class="hero-eyebrow">Updated 2 hours ago · 2026 year-to-date</div>
+      <h1 class="hero-title">Every rupee raised.<br>Every round tracked.</h1>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">raised in 2026</div>
+        <div class="stat-value">$8.4B</div>
+        <div class="stat-sub">across 312 deals</div>
+        <div class="stat-change up">↑ 23% vs last year</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">this week</div>
+        <div class="stat-value">$1.2B</div>
+        <div class="stat-sub">18 new rounds closed</div>
+        <div class="stat-change up">↑ 8% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">hottest sector</div>
+        <div class="stat-value">Fintech</div>
+        <div class="stat-sub">34% of all capital raised</div>
+        <div class="stat-change down">↓ 2pts share lost</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">new unicorns</div>
+        <div class="stat-value">7</div>
+        <div class="stat-sub">crossed $1B valuation</div>
+        <div class="stat-change up">↑ 3 more than 2025</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- LEFT: FEED -->
+  <div>
+    <!-- Filters -->
+    <div class="filter-bar">
+      <div class="filter-row">
+        <div class="search-box">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Search by startup, investor or sector..." oninput="filterCards()">
+        </div>
+        <select class="filter-select" id="sectorFilter" onchange="filterCards()">
+          <option value="">All Sectors</option>
+          <option>Fintech</option>
+          <option>Edtech</option>
+          <option>Healthtech</option>
+          <option>SaaS</option>
+          <option>E-commerce</option>
+          <option>EV & Mobility</option>
+          <option>AI/ML</option>
+          <option>D2C</option>
+          <option>Agritech</option>
+        </select>
+        <select class="filter-select" id="stageFilter" onchange="filterCards()">
+          <option value="">All Stages</option>
+          <option>Pre-Seed</option>
+          <option>Seed</option>
+          <option>Series A</option>
+          <option>Series B</option>
+          <option>Series C</option>
+          <option>Late Stage</option>
+        </select>
+        <select class="filter-select" id="cityFilter" onchange="filterCards()">
+          <option value="">All Cities</option>
+          <option>Bengaluru</option>
+          <option>Mumbai</option>
+          <option>Delhi NCR</option>
+          <option>Hyderabad</option>
+          <option>Pune</option>
+          <option>Chennai</option>
+        </select>
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" onclick="setChip(this,'')">All Time</button>
+        <button class="chip" onclick="setChip(this,'today')">Today</button>
+        <button class="chip" onclick="setChip(this,'week')">This Week</button>
+        <button class="chip" onclick="setChip(this,'month')">This Month</button>
+        <button class="chip" onclick="setChip(this,'q1')">Q1 2026</button>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">
+        Latest funding rounds
+        <span class="count-badge" id="cardCount">24 deals</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="view-tabs">
+          <button class="view-tab active">Feed</button>
+          <button class="view-tab">Table</button>
+        </div>
+        <select class="sort-select">
+          <option>Sort: Latest First</option>
+          <option>Sort: Amount ↓</option>
+          <option>Sort: Amount ↑</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="funding-list" id="fundingList">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Ad placeholder (AdSense slot) -->
+    <div class="ad-placeholder" style="margin-top:16px;">
+      <div class="ad-label">Sponsored</div>
+      <div class="ad-cta">Feature your startup or fund here — <strong>seen by 50k+ founders weekly →</strong></div>
+    </div>
+
+    <div class="load-more">
+      <button class="btn-load" onclick="loadMore()">Show 12 more deals →</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Data Pipeline Status -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <div class="sidebar-title-dot"></div>
+        Data pipeline
+      </div>
+      <div class="pipeline-viz">
+        <div class="pipeline-viz-title">LAST RUN · 2H AGO</div>
+        <div class="pipeline-steps">
+          <div class="pipe-step active"><div class="pipe-dot"></div> RSS Fetch</div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step active"><div class="pipe-dot"></div> AI Extract</div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step active"><div class="pipe-dot"></div> Dedup</div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step active"><div class="pipe-dot"></div> Published</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="pipeline-item">
+          <div class="pipeline-dot" style="background:var(--mint)"></div>
+          <div class="pipeline-text">YourStory RSS · 12 articles</div>
+          <div class="pipeline-time">2h ago</div>
+        </div>
+        <div class="pipeline-item">
+          <div class="pipeline-dot" style="background:var(--mint)"></div>
+          <div class="pipeline-text">Inc42 · 8 articles</div>
+          <div class="pipeline-time">2h ago</div>
+        </div>
+        <div class="pipeline-item">
+          <div class="pipeline-dot" style="background:var(--mint)"></div>
+          <div class="pipeline-text">ET Startups · 15 articles</div>
+          <div class="pipeline-time">4h ago</div>
+        </div>
+        <div class="pipeline-item">
+          <div class="pipeline-dot" style="background:var(--amber)"></div>
+          <div class="pipeline-text">Crunchbase API · pending</div>
+          <div class="pipeline-time">6h ago</div>
+        </div>
+        <div class="pipeline-item">
+          <div class="pipeline-dot" style="background:var(--sky)"></div>
+          <div class="pipeline-text">Next run scheduled</div>
+          <div class="pipeline-time">in 2h</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sector Breakdown -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <div class="sidebar-title-dot"></div>
+        By sector, 2026
+      </div>
+      <div id="industryChart" style="height:160px;position:relative;margin-bottom:12px;">
+        <canvas id="sectorChart"></canvas>
+      </div>
+      <div id="industryBars"></div>
+    </div>
+
+    <!-- Top Investors -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <div class="sidebar-title-dot"></div>
+        Most active investors
+      </div>
+      <div id="investorList"></div>
+    </div>
+
+    <!-- SEO Programmatic Pages (preview) -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <div class="sidebar-title-dot"></div>
+        Browse by topic
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;" id="seoLinks"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SEO PROGRAMMATIC SECTION -->
+<div class="seo-section">
+  <div class="seo-inner">
+    <div class="seo-title">Go deeper</div>
+    <div class="seo-subtitle">Curated deal lists, auto-updated daily</div>
+    <div class="seo-grid" id="seoGrid"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Funded<span>India</span></div>
+    <div class="footer-text">
+      Funding data extracted from public sources every 4 hours. Numbers are AI-parsed — verify before citing. Not financial advice.
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="#">About</a>
+      <a class="footer-link" href="#">API Access</a>
+      <a class="footer-link" href="#">Advertise</a>
+      <a class="footer-link" href="#">Submit a Deal</a>
+      <a class="footer-link" href="#">Privacy</a>
+      <a class="footer-link" href="#">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  // ── DATA ──────────────────────────────────────────────────────────────────
+  const fundingData = [
+    { id:1, name:'PhonePe', tagline:'Digital payments & financial services', amount:'$500M', stage:'Series H', sector:'Fintech', city:'Bengaluru', investors:['Walmart','General Atlantic','Tiger Global'], date:'Apr 4, 2026', isNew:true, featured:true, color:'#FF6B00', initials:'PP' },
+    { id:2, name:'Zepto', tagline:'10-minute grocery delivery', amount:'$350M', stage:'Series G', sector:'E-commerce', city:'Mumbai', investors:['StepStone','Glade Brook','Nexus'], date:'Apr 3, 2026', isNew:true, featured:false, color:'#7C3AED', initials:'ZP' },
+    { id:3, name:'Ather Energy', tagline:'Premium electric scooters', amount:'$120M', stage:'Series F', sector:'EV & Mobility', city:'Bengaluru', investors:['Hero MotoCorp','NIIF'], date:'Apr 2, 2026', isNew:true, featured:false, color:'#059669', initials:'AE' },
+    { id:4, name:'Razorpay', tagline:'Full-stack payments platform', amount:'$75M', stage:'Series E', sector:'Fintech', city:'Bengaluru', investors:['Lone Pine Capital','Alkeon'], date:'Apr 1, 2026', isNew:false, featured:false, color:'#2D7DD2', initials:'RZ' },
+    { id:5, name:'Groww', tagline:'Zero-commission investing app', amount:'$150M', stage:'Series E', sector:'Fintech', city:'Bengaluru', investors:['Sequoia','Tiger Global','YC'], date:'Mar 30, 2026', isNew:false, featured:true, color:'#10B981', initials:'GW' },
+    { id:6, name:'Lenskart', tagline:'Eyewear retail & D2C brand', amount:'$200M', stage:'Late Stage', sector:'D2C', city:'Delhi NCR', investors:['KKR','Temasek','SoftBank'], date:'Mar 28, 2026', isNew:false, featured:false, color:'#EF4444', initials:'LK' },
+    { id:7, name:'NoBroker', tagline:'Property tech marketplace', amount:'$90M', stage:'Series E', sector:'Proptech', city:'Bengaluru', investors:['General Atlantic','Tiger Global'], date:'Mar 26, 2026', isNew:false, featured:false, color:'#F59E0B', initials:'NB' },
+    { id:8, name:'Nua Woman', tagline:'Femtech & wellness products', amount:'$12M', stage:'Series B', sector:'D2C', city:'Mumbai', investors:['Kae Capital','Lightbox'], date:'Mar 25, 2026', isNew:false, featured:false, color:'#EC4899', initials:'NW' },
+    { id:9, name:'CropIn', tagline:'AI-powered agri intelligence', amount:'$20M', stage:'Series C', sector:'Agritech', city:'Bengaluru', investors:['ABC World Asia','NWS Holdings'], date:'Mar 24, 2026', isNew:false, featured:false, color:'#16A34A', initials:'CI' },
+    { id:10, name:'HealthifyMe', tagline:'AI nutrition & fitness coach', amount:'$35M', stage:'Series C', sector:'Healthtech', city:'Bengaluru', investors:['LeapFrog','Khosla Ventures'], date:'Mar 22, 2026', isNew:false, featured:false, color:'#0891B2', initials:'HM' },
+    { id:11, name:'Classplus', tagline:'EdTech SaaS for tutors', amount:'$70M', stage:'Series D', sector:'Edtech', city:'Delhi NCR', investors:['Alpha Wave','Tiger Global'], date:'Mar 20, 2026', isNew:false, featured:false, color:'#7C3AED', initials:'CP' },
+    { id:12, name:'Sarvam AI', tagline:'Indian language AI models', amount:'$41M', stage:'Series A', sector:'AI/ML', city:'Bengaluru', investors:['Peak XV','Lightspeed'], date:'Mar 18, 2026', isNew:false, featured:true, color:'#0F172A', initials:'SA' },
+  ];
+
+  const industries = [
+    { name:'Fintech', pct:34, color:'#FF6B00' },
+    { name:'Edtech', pct:18, color:'#2D7DD2' },
+    { name:'Healthtech', pct:14, color:'#10B981' },
+    { name:'SaaS', pct:12, color:'#7C3AED' },
+    { name:'E-commerce', pct:10, color:'#F59E0B' },
+    { name:'AI/ML', pct:7, color:'#EC4899' },
+    { name:'Others', pct:5, color:'#8A9BB0' },
+  ];
+
+  const topInvestors = [
+    { name:'Tiger Global', deals:12 },
+    { name:'Sequoia Capital', deals:9 },
+    { name:'Peak XV Partners', deals:8 },
+    { name:'Accel India', deals:7 },
+    { name:'Lightspeed India', deals:6 },
+    { name:'SoftBank Vision', deals:5 },
+  ];
+
+  const seoPages = [
+    'Fintech startups funded in 2026',
+    'Series A India 2026',
+    'Bengaluru startup funding Q1 2026',
+    'AI startups India 2026',
+    'Top EV startups India',
+    'Healthcare funding India 2026',
+    'SaaS unicorns India',
+    'D2C funding rounds 2026',
+    'Edtech investments Q1 2026',
+    'Mumbai startup ecosystem 2026',
+    'Delhi NCR startup funding',
+    'Seed stage India 2026',
+  ];
+
+  // ── RENDER FUNDING CARDS ────────────────────────────────────────────────
+  let visibleCount = 8;
+  let activeChip = '';
+  let currentFilter = { search:'', sector:'', stage:'', city:'' };
+
+  function getTagClass(sector) {
+    const map = { 'Fintech':'tag-sector','Edtech':'tag-stage','Healthtech':'tag-stage','SaaS':'tag-ai','E-commerce':'tag-city','AI/ML':'tag-ai','D2C':'tag-city','Agritech':'tag-sector','EV & Mobility':'tag-city','Proptech':'tag-city' };
+    return map[sector] || 'tag-sector';
+  }
+
+  function renderCards() {
+    const list = document.getElementById('fundingList');
+    const q = currentFilter.search.toLowerCase();
+    let filtered = fundingData.filter(d => {
+      if (q && !d.name.toLowerCase().includes(q) && !d.sector.toLowerCase().includes(q) && !d.investors.join(' ').toLowerCase().includes(q)) return false;
+      if (currentFilter.sector && d.sector !== currentFilter.sector) return false;
+      if (currentFilter.stage && d.stage !== currentFilter.stage) return false;
+      if (currentFilter.city && d.city !== currentFilter.city) return false;
+      return true;
+    });
+    document.getElementById('cardCount').textContent = filtered.length + ' deals';
+    const show = filtered.slice(0, visibleCount);
+    list.innerHTML = show.map((d, i) => `
+      <div class="funding-card ${d.featured ? 'featured' : ''}" style="animation-delay:${i*0.05}s">
+        <div class="card-top">
+          <div class="startup-info">
+            <div class="startup-logo" style="background:${d.color}">${d.initials}</div>
+            <div class="startup-details">
+              <div class="startup-name">${d.name}${d.isNew ? '<span class="new-badge">NEW</span>' : ''}</div>
+              <div class="startup-tagline">${d.tagline}</div>
+            </div>
+          </div>
+          <div class="funding-amount-badge">${d.amount}</div>
+        </div>
+        <div class="card-meta">
+          <span class="tag tag-stage">${d.stage}</span>
+          <span class="tag ${getTagClass(d.sector)}">${d.sector}</span>
+          <span class="tag tag-city">${d.city}</span>
+        </div>
+        <div class="card-footer">
+          <div class="investors-row">
+            <span class="investor-label">Led by</span>
+            ${d.investors.slice(0,2).map(inv => `<span class="investor-tag">${inv}</span>`).join('')}
+            ${d.investors.length > 2 ? `<span class="investor-tag">+${d.investors.length-2}</span>` : ''}
+          </div>
+          <span class="card-date">${d.date}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterCards() {
+    currentFilter.search = document.getElementById('searchInput').value;
+    currentFilter.sector = document.getElementById('sectorFilter').value;
+    currentFilter.stage = document.getElementById('stageFilter').value;
+    currentFilter.city = document.getElementById('cityFilter').value;
+    visibleCount = 8;
+    renderCards();
+  }
+
+  function setChip(el, val) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    activeChip = val;
+    renderCards();
+  }
+
+  function loadMore() {
+    visibleCount += 4;
+    renderCards();
+  }
+
+  // ── SECTOR CHART ─────────────────────────────────────────────────────────
+  function renderSectorChart() {
+    const ctx = document.getElementById('sectorChart');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: industries.map(i => i.name),
+        datasets: [{
+          data: industries.map(i => i.pct),
+          backgroundColor: industries.map(i => i.color),
+          borderWidth: 2,
+          borderColor: '#FFFFFF',
+          hoverBorderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.label}: ${ctx.raw}%`
+            }
+          }
+        }
+      }
+    });
+
+    const bars = document.getElementById('industryBars');
+    bars.innerHTML = industries.slice(0,5).map(ind => `
+      <div class="industry-row">
+        <div class="industry-label">${ind.name}</div>
+        <div class="industry-bar-wrap">
+          <div class="industry-bar-fill" style="width:${ind.pct}%;background:${ind.color}"></div>
+        </div>
+        <div class="industry-pct">${ind.pct}%</div>
+      </div>
+    `).join('');
+  }
+
+  // ── TOP INVESTORS ──────────────────────────────────────────────────────
+  function renderInvestors() {
+    document.getElementById('investorList').innerHTML = topInvestors.map(inv => `
+      <div class="investor-row">
+        <div>
+          <div class="investor-name">${inv.name}</div>
+          <div class="investor-count">${inv.deals} deals in 2026</div>
+        </div>
+        <div class="investor-deals">${inv.deals} deals</div>
+      </div>
+    `).join('');
+  }
+
+  // ── SEO SIDEBAR LINKS ─────────────────────────────────────────────────
+  function renderSeoSidebar() {
+    const quickLinks = seoPages.slice(0,6);
+    document.getElementById('seoLinks').innerHTML = quickLinks.map(page => `
+      <div class="seo-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        ${page}
+      </div>
+    `).join('');
+  }
+
+  // ── SEO PROGRAMMATIC GRID ─────────────────────────────────────────────
+  function renderSeoGrid() {
+    document.getElementById('seoGrid').innerHTML = seoPages.map(page => `
+      <div class="seo-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        ${page}
+        <span class="seo-link-arrow">→</span>
+      </div>
+    `).join('');
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────────────
+  renderCards();
+  renderInvestors();
+  renderSeoSidebar();
+  renderSeoGrid();
+  setTimeout(renderSectorChart, 100);
+
+  // Simulate live update every 30s
+  setInterval(() => {
+    const dot = document.querySelector('.pulse-dot');
+    dot.style.background = '#FF6B00';
+    setTimeout(() => dot.style.background = '#00C896', 500);
+  }, 30000);
+</script>
+</body>
+</html>
